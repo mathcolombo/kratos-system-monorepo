@@ -15,3 +15,9 @@
 **Datas relativas na carga inicial.** As datas partem do dia em que o script é executado, para os cenários de teste não envelhecerem. Para atualizá-las depois, use `reset-db.sql`.
 
 **Carga com `source`, e não `Get-Content | mysql`.** O manual usa `Get-Content`, mas no Windows PowerShell 5.1 isso pode corromper os acentos.
+
+## Service Discovery
+
+**Autopreservação do Eureka desligada.** Ligada, ela mantém no registro instâncias que pararam de responder, para proteger o sistema de falhas de rede. Em um laboratório com poucas instâncias, isso atrapalha a demonstração de queda de um serviço. Em produção, deve ficar ligada.
+
+**Registro atualizado a cada 5 segundos.** Reduzimos os intervalos de remoção de instâncias expiradas e de atualização do cache do Eureka, para que entradas e saídas apareçam rápido. Em troca, o servidor trabalha um pouco mais, o que não pesa nesta escala.

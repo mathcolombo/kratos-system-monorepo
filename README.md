@@ -61,7 +61,8 @@ TODO.
 
 ## 5. Como acessar
 
-TODO: Eureka, Swagger agregado e endpoints principais.
+- Painel do Eureka: <http://localhost:8761>
+- TODO: Swagger agregado e endpoints principais.
 
 ## 6. Documentação
 
