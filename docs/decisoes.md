@@ -35,3 +35,21 @@
 **O Hibernate só valida as tabelas.** Com `ddl-auto=validate`, o serviço não sobe se as tabelas estiverem diferentes das entidades. O erro aparece logo, e não na primeira requisição.
 
 **Excluir um plano não verifica matrículas.** O `planos-service` não conhece o outro banco. As matrículas existentes continuam válidas, pois guardam o nome do plano, mas não podem ser renovadas. Para tirar um plano de venda, o ideal é desativá-lo.
+
+## matriculas-service
+
+**Compensação em vez de transação única.** A matrícula e a vaga ficam em bancos diferentes, e uma transação não cobre os dois. Ao matricular, reservamos a vaga e depois gravamos. Se a gravação falhar, o serviço chama o `planos-service` para devolver a vaga. Se a devolução também falhar, o log registra qual modalidade precisa de correção manual.
+
+**Cancelar exige o `planos-service` no ar.** O cancelamento é gravado e, por último, a vaga é devolvida. Se a devolução falhar, o cancelamento é desfeito e a resposta é 503. A alternativa seria cancelar e devolver a vaga depois, por uma fila, o que é mais complexo do que este projeto pede.
+
+**Limitação conhecida: resposta perdida.** Se o `planos-service` reservar ou liberar a vaga e a resposta se perder no caminho, o `matriculas-service` considera que a operação falhou. Nesse caso raro, a contagem de vagas fica diferente da real. Resolver isso exigiria um identificador único por operação.
+
+**Cancelar não apaga.** `DELETE /matriculas/{id}` muda o status para `CANCELADA` e cancela as mensalidades pendentes, inclusive as vencidas. O histórico de pagamentos e check-ins é mantido.
+
+**Bloqueio da matrícula ao alterar.** Alterações na mesma matrícula acontecem uma por vez. Sem isso, dois cancelamentos simultâneos devolveriam a vaga duas vezes.
+
+**O plano não muda na edição.** As mensalidades já foram geradas com o valor do plano. A edição permite corrigir o código do aluno e trocar de modalidade.
+
+**Renovação.** Dentro do prazo, o novo período começa no fim do atual. Fora do prazo, começa hoje. O valor é o atual do plano, e a numeração das parcelas continua.
+
+**503 quando o `planos-service` não responde.** É diferente de 404 e 422, em que ele respondeu e recusou. Assim, quem chama sabe se vale a pena tentar mais tarde.

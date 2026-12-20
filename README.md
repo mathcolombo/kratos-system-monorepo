@@ -63,6 +63,7 @@ TODO.
 
 - Painel do Eureka: <http://localhost:8761>
 - Swagger do `planos-service`: <http://localhost:8081/swagger-ui.html>
+- Swagger do `matriculas-service`: <http://localhost:8082/swagger-ui.html>
 - TODO: Swagger agregado e endpoints principais.
 
 ## 6. Documentação
