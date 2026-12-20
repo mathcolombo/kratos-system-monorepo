@@ -1,4 +1,4 @@
-package br.edu.pos.kratos.planos.exception;
+package br.edu.pos.kratos.comum.exception;
 
 import org.hibernate.exception.SnapshotIsolationException;
 import org.slf4j.Logger;
@@ -41,7 +41,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problema(HttpStatus.UNPROCESSABLE_CONTENT, "Regra de negócio violada", ex.getMessage());
     }
 
-    // Nome ou CREF repetido, ou exclusão de instrutor que ainda tem modalidades
+    // Um serviço do qual dependemos não respondeu: quem chamou pode tentar mais tarde
+    @ExceptionHandler(ServicoIndisponivelException.class)
+    public ProblemDetail handleIndisponivel(ServicoIndisponivelException ex) {
+        return problema(HttpStatus.SERVICE_UNAVAILABLE, "Serviço indisponível", ex.getMessage());
+    }
+
+    // Por exemplo: nome repetido ou exclusão de um registro que outro ainda usa
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleIntegridade(DataIntegrityViolationException ex) {
         return problema(HttpStatus.CONFLICT, "Conflito de dados",

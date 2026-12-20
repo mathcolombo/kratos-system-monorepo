@@ -1,6 +1,6 @@
 package br.edu.pos.kratos.matriculas.repository;
 
-import br.edu.pos.kratos.matriculas.exception.RecursoNaoEncontradoException;
+import br.edu.pos.kratos.comum.exception.RecursoNaoEncontradoException;
 import br.edu.pos.kratos.matriculas.model.Matricula;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;

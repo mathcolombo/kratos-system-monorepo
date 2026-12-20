@@ -1,10 +1,10 @@
 package br.edu.pos.kratos.matriculas.client;
 
+import br.edu.pos.kratos.comum.exception.RecursoNaoEncontradoException;
+import br.edu.pos.kratos.comum.exception.RegraNegocioException;
+import br.edu.pos.kratos.comum.exception.ServicoIndisponivelException;
 import br.edu.pos.kratos.matriculas.dto.ModalidadeResumoDTO;
 import br.edu.pos.kratos.matriculas.dto.PlanoResumoDTO;
-import br.edu.pos.kratos.matriculas.exception.RecursoNaoEncontradoException;
-import br.edu.pos.kratos.matriculas.exception.RegraNegocioException;
-import br.edu.pos.kratos.matriculas.exception.ServicoIndisponivelException;
 import io.github.resilience4j.bulkhead.BulkheadFullException;
 import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;

@@ -1,7 +1,7 @@
 package br.edu.pos.kratos.matriculas.service;
 
+import br.edu.pos.kratos.comum.exception.RegraNegocioException;
 import br.edu.pos.kratos.matriculas.dto.CheckInResponseDTO;
-import br.edu.pos.kratos.matriculas.exception.RegraNegocioException;
 import br.edu.pos.kratos.matriculas.model.CheckIn;
 import br.edu.pos.kratos.matriculas.model.Matricula;
 import br.edu.pos.kratos.matriculas.model.StatusMensalidade;

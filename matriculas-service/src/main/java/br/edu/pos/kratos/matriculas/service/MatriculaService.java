@@ -1,12 +1,12 @@
 package br.edu.pos.kratos.matriculas.service;
 
+import br.edu.pos.kratos.comum.exception.RegraNegocioException;
 import br.edu.pos.kratos.matriculas.client.PlanoClient;
 import br.edu.pos.kratos.matriculas.dto.MatriculaAtualizacaoDTO;
 import br.edu.pos.kratos.matriculas.dto.MatriculaRequestDTO;
 import br.edu.pos.kratos.matriculas.dto.MatriculaResponseDTO;
 import br.edu.pos.kratos.matriculas.dto.ModalidadeResumoDTO;
 import br.edu.pos.kratos.matriculas.dto.PlanoResumoDTO;
-import br.edu.pos.kratos.matriculas.exception.RegraNegocioException;
 import br.edu.pos.kratos.matriculas.model.Matricula;
 import br.edu.pos.kratos.matriculas.model.Mensalidade;
 import br.edu.pos.kratos.matriculas.repository.MatriculaRepository;

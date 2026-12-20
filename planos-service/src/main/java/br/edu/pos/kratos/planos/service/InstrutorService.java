@@ -1,8 +1,8 @@
 package br.edu.pos.kratos.planos.service;
 
+import br.edu.pos.kratos.comum.exception.RecursoNaoEncontradoException;
 import br.edu.pos.kratos.planos.dto.InstrutorRequestDTO;
 import br.edu.pos.kratos.planos.dto.InstrutorResponseDTO;
-import br.edu.pos.kratos.planos.exception.RecursoNaoEncontradoException;
 import br.edu.pos.kratos.planos.model.Instrutor;
 import br.edu.pos.kratos.planos.repository.InstrutorRepository;
 import org.springframework.stereotype.Service;

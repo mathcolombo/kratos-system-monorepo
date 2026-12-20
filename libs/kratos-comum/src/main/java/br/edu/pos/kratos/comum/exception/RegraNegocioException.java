@@ -1,4 +1,4 @@
-package br.edu.pos.kratos.planos.exception;
+package br.edu.pos.kratos.comum.exception;
 
 public class RegraNegocioException extends RuntimeException {
     public RegraNegocioException(String mensagem) {

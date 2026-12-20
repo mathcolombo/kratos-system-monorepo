@@ -1,9 +1,9 @@
 package br.edu.pos.kratos.planos.service;
 
+import br.edu.pos.kratos.comum.exception.RecursoNaoEncontradoException;
 import br.edu.pos.kratos.planos.config.InstanciaInfo;
 import br.edu.pos.kratos.planos.dto.PlanoRequestDTO;
 import br.edu.pos.kratos.planos.dto.PlanoResponseDTO;
-import br.edu.pos.kratos.planos.exception.RecursoNaoEncontradoException;
 import br.edu.pos.kratos.planos.model.Plano;
 import br.edu.pos.kratos.planos.repository.PlanoRepository;
 import org.slf4j.Logger;

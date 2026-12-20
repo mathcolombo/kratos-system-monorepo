@@ -1,8 +1,8 @@
 package br.edu.pos.kratos.matriculas.service;
 
+import br.edu.pos.kratos.comum.exception.RecursoNaoEncontradoException;
+import br.edu.pos.kratos.comum.exception.RegraNegocioException;
 import br.edu.pos.kratos.matriculas.dto.MensalidadeResponseDTO;
-import br.edu.pos.kratos.matriculas.exception.RecursoNaoEncontradoException;
-import br.edu.pos.kratos.matriculas.exception.RegraNegocioException;
 import br.edu.pos.kratos.matriculas.model.Mensalidade;
 import br.edu.pos.kratos.matriculas.model.StatusMensalidade;
 import br.edu.pos.kratos.matriculas.repository.MatriculaRepository;

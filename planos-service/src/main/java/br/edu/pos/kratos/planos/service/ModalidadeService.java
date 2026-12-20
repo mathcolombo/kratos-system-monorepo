@@ -1,10 +1,10 @@
 package br.edu.pos.kratos.planos.service;
 
+import br.edu.pos.kratos.comum.exception.RecursoNaoEncontradoException;
+import br.edu.pos.kratos.comum.exception.RegraNegocioException;
 import br.edu.pos.kratos.planos.config.InstanciaInfo;
 import br.edu.pos.kratos.planos.dto.ModalidadeRequestDTO;
 import br.edu.pos.kratos.planos.dto.ModalidadeResponseDTO;
-import br.edu.pos.kratos.planos.exception.RecursoNaoEncontradoException;
-import br.edu.pos.kratos.planos.exception.RegraNegocioException;
 import br.edu.pos.kratos.planos.model.Instrutor;
 import br.edu.pos.kratos.planos.model.Modalidade;
 import br.edu.pos.kratos.planos.repository.InstrutorRepository;
