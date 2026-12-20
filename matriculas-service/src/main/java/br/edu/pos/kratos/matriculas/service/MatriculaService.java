@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -28,13 +29,16 @@ public class MatriculaService {
     private final MatriculaRepository matriculaRepository;
     private final MensalidadeRepository mensalidadeRepository;
     private final PlanoClient planoClient;
+    private final TransactionOperations transacao;
 
     public MatriculaService(MatriculaRepository matriculaRepository,
                             MensalidadeRepository mensalidadeRepository,
-                            PlanoClient planoClient) {
+                            PlanoClient planoClient,
+                            TransactionOperations transacao) {
         this.matriculaRepository = matriculaRepository;
         this.mensalidadeRepository = mensalidadeRepository;
         this.planoClient = planoClient;
+        this.transacao = transacao;
     }
 
     @Transactional(readOnly = true)
@@ -50,21 +54,26 @@ public class MatriculaService {
         return MatriculaResponseDTO.fromEntity(matriculaRepository.obter(id));
     }
 
-    @Transactional
+    // Sem @Transactional: as chamadas ao planos-service ficam fora da transação, para
+    // uma resposta lenta não prender uma conexão do banco
     public MatriculaResponseDTO matricular(MatriculaRequestDTO dto) {
         PlanoResumoDTO plano = buscarPlanoAtivo(dto.planoId());
         ModalidadeResumoDTO modalidade = planoClient.reservarVaga(dto.modalidadeId());
         try {
-            LocalDate inicio = LocalDate.now();
-            Matricula matricula = matriculaRepository.save(new Matricula(
-                    dto.codigoAluno(), plano.id(), plano.nome(), modalidade.id(), modalidade.nome(),
-                    inicio, inicio.plusMonths(plano.duracaoMeses())));
-            gerarMensalidades(matricula, plano, inicio, 1);
-            return MatriculaResponseDTO.fromEntity(matricula);
+            return transacao.execute(status -> gravarMatricula(dto.codigoAluno(), plano, modalidade));
         } catch (RuntimeException ex) {
             devolverVagaReservada(modalidade.id());
             throw ex;
         }
+    }
+
+    private MatriculaResponseDTO gravarMatricula(String codigoAluno, PlanoResumoDTO plano, ModalidadeResumoDTO modalidade) {
+        LocalDate inicio = LocalDate.now();
+        Matricula matricula = matriculaRepository.save(new Matricula(
+                codigoAluno, plano.id(), plano.nome(), modalidade.id(), modalidade.nome(),
+                inicio, inicio.plusMonths(plano.duracaoMeses())));
+        gerarMensalidades(matricula, plano, inicio, 1);
+        return MatriculaResponseDTO.fromEntity(matricula);
     }
 
     // Trocar de modalidade ocupa uma vaga na nova e devolve a da anterior
@@ -89,10 +98,16 @@ public class MatriculaService {
     }
 
     // A matrícula fora do prazo ainda ocupa a vaga, por isso renovar não reserva outra
-    @Transactional
     public MatriculaResponseDTO renovar(Long id) {
+        Matricula atual = matriculaRepository.obter(id);
+        garantirNaoCancelada(atual);
+        PlanoResumoDTO plano = buscarPlanoAtivo(atual.getPlanoId());
+        return transacao.execute(status -> gravarRenovacao(id, plano));
+    }
+
+    private MatriculaResponseDTO gravarRenovacao(Long id, PlanoResumoDTO plano) {
+        // Confere de novo, agora com a linha bloqueada: pode ter sido cancelada nesse meio-tempo
         Matricula matricula = obterNaoCancelada(id);
-        PlanoResumoDTO plano = buscarPlanoAtivo(matricula.getPlanoId());
 
         // Dentro do prazo, o novo período continua o atual; fora dele, começa hoje
         LocalDate hoje = LocalDate.now();
@@ -120,10 +135,14 @@ public class MatriculaService {
 
     private Matricula obterNaoCancelada(Long id) {
         Matricula matricula = matriculaRepository.obterParaAlterar(id);
-        if (matricula.estaCancelada()) {
-            throw new RegraNegocioException("A matrícula " + id + " está cancelada.");
-        }
+        garantirNaoCancelada(matricula);
         return matricula;
+    }
+
+    private void garantirNaoCancelada(Matricula matricula) {
+        if (matricula.estaCancelada()) {
+            throw new RegraNegocioException("A matrícula " + matricula.getId() + " está cancelada.");
+        }
     }
 
     private PlanoResumoDTO buscarPlanoAtivo(Long planoId) {

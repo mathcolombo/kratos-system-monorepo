@@ -53,3 +53,30 @@
 **Renovação.** Dentro do prazo, o novo período começa no fim do atual. Fora do prazo, começa hoje. O valor é o atual do plano, e a numeração das parcelas continua.
 
 **503 quando o `planos-service` não responde.** É diferente de 404 e 422, em que ele respondeu e recusou. Assim, quem chama sabe se vale a pena tentar mais tarde.
+
+## Resiliência
+
+**Cenário: `planos-service` lento ou fora do ar.** Matricular, renovar, cancelar e trocar de modalidade são negados com 503, porque dependem dele. Check-in, pagamentos e consultas continuam, pois usam só dados locais.
+
+**O fallback nega, não inventa.** Devolver um plano fictício poderia criar uma matrícula sem validação. Negar é mais seguro, e a mensagem diz que a operação não foi realizada.
+
+**O que cada proteção faz:**
+
+| Proteção | Configuração | Motivo |
+|---|---|---|
+| Timeout HTTP | 2 s para conectar e 2 s para responder | Não esperar para sempre por um serviço lento |
+| Retry | 3 tentativas, com espera de 300 ms e 600 ms | Contornar falhas passageiras, inclusive usando a outra instância |
+| Circuit Breaker | Abre com 70% de falhas nas últimas 10 chamadas (mínimo de 5) e espera 15 s | Parar de insistir em um serviço fora do ar e responder na hora |
+| Bulkhead | 5 chamadas simultâneas, com espera de 500 ms | Impedir que um `planos-service` lento consuma as conexões do banco |
+
+**Retry só na consulta do plano.** Reservar ou liberar vaga não é repetido: se apenas a resposta se perdeu, repetir mudaria a contagem duas vezes. Em troca, logo após a queda de uma instância, parte das matrículas pode receber 503 até o Eureka removê-la, em cerca de 20 segundos.
+
+**Fallback na anotação mais externa.** O Resilience4j aplica Retry por fora do Circuit Breaker. Com o fallback no Circuit Breaker, a primeira falha já teria resposta, e o Retry nunca tentaria de novo.
+
+**Limite de 70%, e não 50%.** Com uma das duas instâncias fora, o round-robin faz metade das chamadas falhar. No teste com 50%, isso abria o circuito e derrubava a operação, mesmo com uma instância saudável. Com 70%, o circuito só abre quando o problema é geral.
+
+**404 e 422 não contam como falha.** Nesses casos, o `planos-service` está funcionando e apenas recusou o pedido.
+
+**Consultas remotas fora da transação.** Ao matricular e renovar, o plano é consultado antes de abrir a transação. Assim, novas tentativas não prendem conexões do banco, e o check-in continua respondendo.
+
+**`resilience4j-spring-boot4` em vez de `spring-boot3`.** O manual usa o módulo do Spring Boot 3. Testamos os dois: ambos interceptam as chamadas, mas só o do Spring Boot 4 mostra o estado do circuito no `/actuator/health`. Ele só existe a partir da versão 2.4.0, por isso todos os módulos do Resilience4j usam essa versão.
