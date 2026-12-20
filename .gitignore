@@ -1,0 +1,25 @@
+# Build e binários
+target/
+*.jar
+*.class
+*.zip
+# IDEs
+.idea/
+.vscode/
+*.iml
+# Python
+venv/
+.venv/
+__pycache__/
+# Execução e segredos
+logs/
+*.log
+.run/
+application-local.properties
+.env
+# Material de apoio: não faz parte da entrega
+_referencia/
+# Notas internas de trabalho
+CLAUDE.md
+CLAUDE.local.md
+.claude/

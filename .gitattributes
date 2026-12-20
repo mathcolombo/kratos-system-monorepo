@@ -1,0 +1,8 @@
+* text=auto
+
+# Scripts do Windows usam CRLF; SQL usa LF em qualquer sistema
+*.ps1 text eol=crlf
+*.sql text eol=lf
+
+*.png binary
+*.jpg binary
