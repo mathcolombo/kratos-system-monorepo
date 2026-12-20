@@ -96,3 +96,17 @@
 **CORS só para `localhost`.** Permite usar o Swagger de cada serviço chamando o gateway, sem liberar outros sites.
 
 **Limitação: sem autenticação.** O enunciado não pede login, e qualquer pessoa com acesso à máquina pode usar a API. Em um sistema real, o gateway seria o lugar para exigir autenticação.
+
+## Biblioteca comum
+
+**O que foi para `libs/kratos-comum`:** as exceções e o `GlobalExceptionHandler`, que eram praticamente iguais nos dois serviços. Com um só lugar, os dois respondem erros sempre no mesmo formato.
+
+**O que continua em cada serviço, de propósito:**
+
+- **DTOs de plano e modalidade.** O `matriculas-service` declara só os campos que usa. Compartilhar a classe obrigaria os dois a mudar e publicar juntos.
+- **`OpenApiConfig`.** É parecido, mas descreve cada serviço, com título e porta próprios.
+- **`application.properties`.** Algumas linhas se repetem, mas manter a configuração visível em cada serviço facilita entender e ajustar.
+
+**A regra:** a biblioteca só recebe código técnico, nunca regra de negócio ou entidade. Caso contrário, os serviços deixariam de ser independentes.
+
+**O custo:** a biblioteca precisa ser instalada com `mvn install` antes de compilar os serviços, e uma mudança nela exige recompilar os dois. O gateway não a usa, porque é reativo (WebFlux) e trata erros de outra forma.
