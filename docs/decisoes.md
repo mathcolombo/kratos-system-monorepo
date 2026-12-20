@@ -21,3 +21,17 @@
 **Autopreservação do Eureka desligada.** Ligada, ela mantém no registro instâncias que pararam de responder, para proteger o sistema de falhas de rede. Em um laboratório com poucas instâncias, isso atrapalha a demonstração de queda de um serviço. Em produção, deve ficar ligada.
 
 **Registro atualizado a cada 5 segundos.** Reduzimos os intervalos de remoção de instâncias expiradas e de atualização do cache do Eureka, para que entradas e saídas apareçam rápido. Em troca, o servidor trabalha um pouco mais, o que não pesa nesta escala.
+
+## planos-service
+
+**Reserva de vaga em um único `UPDATE`.** Ler as vagas, conferir e depois gravar permitiria que dois pedidos simultâneos ocupassem a mesma vaga, principalmente com duas instâncias. Por isso, a verificação e a gravação acontecem no mesmo comando: `UPDATE ... WHERE vagas_ocupadas < limite_vagas`. Se nenhuma linha mudar, não havia vaga.
+
+**Editar a modalidade não altera as vagas ocupadas.** Essa coluna só muda ao reservar ou liberar uma vaga. Ao editar, a linha fica bloqueada até o fim da operação, para que o novo limite seja comparado com o número real de vagas ocupadas. Em troca, reservas na mesma modalidade esperam alguns instantes.
+
+**Conflito entre edições simultâneas responde 409.** As versões recentes do MariaDB recusam gravar um registro que mudou depois de ser lido. Nos planos e instrutores, editados raramente, devolvemos 409 e quem chamou decide se tenta de novo.
+
+**Erros padronizados com `ProblemDetail`.** Usamos 400 para entrada inválida, 404 para registro inexistente, 409 para conflito de dados e 422 para regra de negócio.
+
+**O Hibernate só valida as tabelas.** Com `ddl-auto=validate`, o serviço não sobe se as tabelas estiverem diferentes das entidades. O erro aparece logo, e não na primeira requisição.
+
+**Excluir um plano não verifica matrículas.** O `planos-service` não conhece o outro banco. As matrículas existentes continuam válidas, pois guardam o nome do plano, mas não podem ser renovadas. Para tirar um plano de venda, o ideal é desativá-lo.
