@@ -3,6 +3,7 @@ package br.edu.pos.kratos.planos.controller;
 import br.edu.pos.kratos.planos.dto.ModalidadeRequestDTO;
 import br.edu.pos.kratos.planos.dto.ModalidadeResponseDTO;
 import br.edu.pos.kratos.planos.service.ModalidadeService;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,11 +41,13 @@ public class ModalidadeController {
         return ResponseEntity.ok(service.atualizar(id, dto));
     }
 
+    @Operation(summary = "Uso interno do matriculas-service", description = "Bloqueada no gateway")
     @PatchMapping("/{id}/reservar-vaga")
     public ResponseEntity<ModalidadeResponseDTO> reservarVaga(@PathVariable Long id) {
         return ResponseEntity.ok(service.reservarVaga(id));
     }
 
+    @Operation(summary = "Uso interno do matriculas-service", description = "Bloqueada no gateway")
     @PatchMapping("/{id}/liberar-vaga")
     public ResponseEntity<ModalidadeResponseDTO> liberarVaga(@PathVariable Long id) {
         return ResponseEntity.ok(service.liberarVaga(id));

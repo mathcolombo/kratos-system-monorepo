@@ -62,9 +62,20 @@ TODO.
 ## 5. Como acessar
 
 - Painel do Eureka: <http://localhost:8761>
-- Swagger do `planos-service`: <http://localhost:8081/swagger-ui.html>
-- Swagger do `matriculas-service`: <http://localhost:8082/swagger-ui.html>
-- TODO: Swagger agregado e endpoints principais.
+- Swagger agregado: <http://localhost:8080/swagger-ui.html> (escolha o serviço no canto superior direito)
+
+Endpoints principais, sempre pelo gateway, em `http://localhost:8080/api`:
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/planos`, `/modalidades`, `/instrutores` | Consultar o catálogo |
+| POST | `/matriculas` | Matricular um aluno |
+| POST | `/matriculas/{id}/renovar` | Renovar uma matrícula |
+| DELETE | `/matriculas/{id}` | Cancelar uma matrícula |
+| POST | `/matriculas/{id}/check-ins` | Registrar um check-in |
+| GET | `/matriculas/{id}/mensalidades` | Listar as mensalidades |
+| PATCH | `/matriculas/{id}/mensalidades/{mensalidadeId}/pagar` | Pagar uma mensalidade |
+| GET | `/matriculas/consultar-plano/{planoId}` | Observar o balanceamento e o Circuit Breaker |
 
 ## 6. Documentação
 

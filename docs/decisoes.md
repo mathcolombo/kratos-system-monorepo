@@ -80,3 +80,19 @@
 **Consultas remotas fora da transação.** Ao matricular e renovar, o plano é consultado antes de abrir a transação. Assim, novas tentativas não prendem conexões do banco, e o check-in continua respondendo.
 
 **`resilience4j-spring-boot4` em vez de `spring-boot3`.** O manual usa o módulo do Spring Boot 3. Testamos os dois: ambos interceptam as chamadas, mas só o do Spring Boot 4 mostra o estado do circuito no `/actuator/health`. Ele só existe a partir da versão 2.4.0, por isso todos os módulos do Resilience4j usam essa versão.
+
+## api-gateway
+
+**Rotas `lb://`, sem host e porta.** O gateway encontra as instâncias pelo Eureka e alterna entre elas. Uma instância nova entra no balanceamento sem mudar a configuração.
+
+**Reservar e liberar vaga não passam pelo gateway.** São operações internas do `matriculas-service`. Expostas, qualquer pessoa poderia mudar as vagas sem existir uma matrícula. O gateway responde 404 para essas rotas.
+
+**Novas tentativas conforme o risco.** Consultas se repetem em qualquer falha de conexão. Operações que alteram dados só se repetem se a conexão foi recusada, pois nesse caso nada chegou ao serviço. Assim, a queda de uma instância não aparece para o usuário, e nenhuma operação é executada duas vezes.
+
+**Erros de conexão viram 503.** Quando um serviço cai, as conexões abertas com ele também caem. O Spring interpretava isso como desistência do cliente e respondia 500 sem corpo. O filtro `FalhaConexaoFilter` corrige esse caso.
+
+**Limite de resposta de 15 segundos.** É maior que o tempo que o `matriculas-service` pode gastar com as próprias tentativas (cerca de 9 segundos). Com um limite menor, o gateway desistiria de operações ainda em andamento.
+
+**CORS só para `localhost`.** Permite usar o Swagger de cada serviço chamando o gateway, sem liberar outros sites.
+
+**Limitação: sem autenticação.** O enunciado não pede login, e qualquer pessoa com acesso à máquina pode usar a API. Em um sistema real, o gateway seria o lugar para exigir autenticação.
